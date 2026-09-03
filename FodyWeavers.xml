@@ -1,0 +1,16 @@
+﻿<Weavers xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="FodyWeavers.xsd">
+  <!--
+    Costura: NuGet DLL을 JExporter.dll에 병합.
+    - SQLite.Interop: 네이티브 DLL 추출 필요 (미설정 시 NETLOAD/명령 등록 실패 가능)
+    - Microsoft.Office.Interop.Excel: 미사용 COM 참조 — 임베딩 제외
+    - AutoCAD API(accoremgd 등)는 HintPath 참조라 병합 대상 아님
+  -->
+  <Costura>
+    <ExcludeAssemblies>
+      Microsoft.Office.Interop.Excel
+    </ExcludeAssemblies>
+    <Unmanaged64Assemblies>
+      SQLite.Interop
+    </Unmanaged64Assemblies>
+  </Costura>
+</Weavers>

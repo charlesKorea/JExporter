@@ -1,0 +1,258 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <!--
+    AutoCAD 2021 / 2024:
+    - 단일 DLL 호환 불가 (managed API 어셈블리 버전 24.0 vs 24.3)
+    - Debug_Acad2021 / Release_Acad2021 → bin\Acad2021\...
+    - Debug_Acad2024 / Release_Acad2024 → bin\Acad2024\...
+    - 기존 Debug|Release (AnyCPU/x64) = Acad2021
+    - API: ..\..\..\API Helper\AutoCAD\{year}\ (NuGet AutoCAD.NET 24.0.0 / 24.3.0)
+  -->
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug_Acad2021</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{C23B56E6-3C8C-486C-B169-59DABB48A4DE}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>JExporter</RootNamespace>
+    <AssemblyName>JExporter</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <RuntimeIdentifiers>win;win-x64</RuntimeIdentifiers>
+    <LangVersion>7.3</LangVersion>
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+  </PropertyGroup>
+  <!-- ===== Debug_Acad2021 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|x64' Or '$(Configuration)|$(Platform)' == 'Debug_Acad2021|AnyCPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <!-- ===== Release_Acad2021 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|x64' Or '$(Configuration)|$(Platform)' == 'Release_Acad2021|AnyCPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <!-- ===== Debug_Acad2024 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|x64' Or '$(Configuration)|$(Platform)' == 'Debug_Acad2024|AnyCPU'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Acad2024\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <!-- ===== Release_Acad2024 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|x64' Or '$(Configuration)|$(Platform)' == 'Release_Acad2024|AnyCPU'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Acad2024\Release\</OutputPath>
+    <DefineConstants>TRACE;ACAD_2024</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <!-- ===== 기존 Debug/Release → Acad2021 ===== -->
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <!-- AutoCAD managed API — Copy Local=False -->
+  <!-- 2021 폴더는 소문자 파일명(accoremgd.dll)일 수 있음 → Windows는 대소문자 무시 -->
+  <ItemGroup>
+    <Reference Include="accoremgd">
+      <HintPath>$(AcadApiDir)\AcCoreMgd.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AcadApiDir)\AcDbMgd.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>$(AcadApiDir)\AcMgd.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Drawing.Design" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ExtractNozzleCommand.cs" />
+    <Compile Include="JExporterApplication.cs" />
+    <Compile Include="Config\DatabaseSettings.cs" />
+    <Compile Include="Excel\CadCheckResultExporter.cs" />
+    <Compile Include="Excel\ExcelExportContext.cs" />
+    <Compile Include="Excel\RawFrmCompareExcelExporter.cs" />
+    <Compile Include="Excel\TargetExcelReader.cs" />
+    <Compile Include="Excel\VendorFeedbackExcelExporter.cs" />
+    <Compile Include="Logger.cs" />
+    <Compile Include="Models\ExternalDataModels.cs" />
+    <Compile Include="Models\FileResult.cs" />
+    <Compile Include="Models\FrmDataModels.cs" />
+    <Compile Include="Models\MappingModels.cs" />
+    <Compile Include="Models\MLinkAutoDesignDTO.cs" />
+    <Compile Include="Models\MLinkBasePoint.cs" />
+    <Compile Include="Models\MLinkExportPathMode.cs" />
+    <Compile Include="Models\CheckAfcRunOptions.cs" />
+    <Compile Include="Models\MLinkRunOptions.cs" />
+    <Compile Include="Models\MLinkExportBatchStats.cs" />
+    <Compile Include="Models\RawFrmCompareRow.cs" />
+    <Compile Include="Models\MLinkScanResult.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\CadBlockExtractor.cs" />
+    <Compile Include="Services\CadFrmMapper.cs" />
+    <Compile Include="Services\CheckAfcDataOrchestrator.cs" />
+    <Compile Include="Services\DwgFileProcessor.cs" />
+    <Compile Include="Services\ExtractNozzleOrchestrator.cs" />
+    <Compile Include="Services\MLinkFrmChangeDiffService.cs" />
+    <Compile Include="Services\MLinkExportService.cs" />
+    <Compile Include="Services\MLinkExportStatsHtml.cs" />
+    <Compile Include="Services\MLinkPipeExtractor.cs" />
+    <Compile Include="Services\MLinkDwgScanner.cs" />
+    <Compile Include="Services\MLinkExtractOrchestrator.cs" />
+    <Compile Include="Services\FrmDatabaseService.cs" />
+    <Compile Include="Services\SqliteDataService.cs" />
+    <Compile Include="Services\VendorFeedbackDwgService.cs" />
+    <Compile Include="SQLite.cs" />
+    <Compile Include="UI\MLinkBatchProgressForm.cs" />
+    <Compile Include="UI\JExporterMainHubForm.cs" />
+    <Compile Include="UI\MLinkExportPreviewForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\CheckAfcRunSettingsForm.cs" />
+    <Compile Include="UI\MLinkRunSettingsForm.cs" />
+    <Compile Include="Utils\BdiCompareRules.cs" />
+    <Compile Include="Utils\AppUiState.cs" />
+    <Compile Include="Utils\ConstructionCodeMatcher.cs" />
+    <Compile Include="Utils\CadEditorHelper.cs" />
+    <Compile Include="Utils\ExcelFormattingHelper.cs" />
+    <Compile Include="Utils\FloorResolver.cs" />
+    <Compile Include="Utils\FrmProjectCatalogResolver.cs" />
+    <Compile Include="Utils\LengthConverter.cs" />
+    <Compile Include="Utils\MappingHelper.cs" />
+    <Compile Include="Utils\MLinkCadFileTimeHelper.cs" />
+    <Compile Include="Utils\MLinkCoordinateExtensions.cs" />
+    <Compile Include="Utils\MLinkExportPathResolver.cs" />
+    <Compile Include="Utils\MLinkNozzleBlockValidator.cs" />
+    <Compile Include="Utils\MLinkParsingHelper.cs" />
+    <Compile Include="Utils\UiText.cs" />
+    <Compile Include="Utils\ProjectLineResolver.cs" />
+    <Compile Include="Utils\SlpmCalculator.cs" />
+    <Compile Include="Utils\StringHelper.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Costura.Fody">
+      <Version>5.7.0</Version>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Dapper">
+      <Version>2.1.35</Version>
+    </PackageReference>
+    <PackageReference Include="EPPlus">
+      <Version>7.2.1</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Office.Interop.Excel">
+      <Version>15.0.4795.1001</Version>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>13.0.3</Version>
+    </PackageReference>
+    <PackageReference Include="SQLite.Interop.dll">
+      <Version>1.0.103</Version>
+    </PackageReference>
+    <PackageReference Include="System.Data.SQLite">
+      <Version>1.0.118</Version>
+    </PackageReference>
+    <PackageReference Include="System.Data.SQLite.Core">
+      <Version>1.0.118</Version>
+    </PackageReference>
+    <PackageReference Include="System.Data.SQLite.EF6">
+      <Version>1.0.118</Version>
+    </PackageReference>
+    <PackageReference Include="System.Data.SQLite.Linq">
+      <Version>1.0.118</Version>
+    </PackageReference>
+    <PackageReference Include="System.Drawing.Common">
+      <Version>8.0.8</Version>
+    </PackageReference>
+  </ItemGroup>
+  <Target Name="PrintAcadTarget" BeforeTargets="BeforeBuild">
+    <Message Importance="high" Text="JExporter → AutoCAD $(AcadYear) | API: $(AcadApiDir) | Out: $(OutputPath)" />
+    <Error Condition="!Exists('$(AcadApiDir)\AcCoreMgd.dll') And !Exists('$(AcadApiDir)\accoremgd.dll')" Text="AutoCAD $(AcadYear) API DLL 없음: $(AcadApiDir). NuGet AutoCAD.NET 패키지를 API Helper에 풀어 두세요." />
+  </Target>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
