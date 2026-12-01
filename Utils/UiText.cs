@@ -60,6 +60,58 @@ namespace JExporter
                         : "안내: 현재 열린 DWG는 Active Document로 처리하여 파일 공유 잠금(eFileSharingViolation)을 피합니다.";
                 case "license.title":
                     return lang == UiLanguage.Chinese ? "JExporter 许可证" : "JExporter 라이선스";
+                case "tab.work":
+                    return lang == UiLanguage.Chinese ? "工作" : "작업";
+                case "tab.help":
+                    return lang == UiLanguage.Chinese ? "帮助" : "Help";
+                case "tab.release":
+                    return lang == UiLanguage.Chinese ? "版本说明" : "Release Note";
+                case "tab.setting":
+                    return lang == UiLanguage.Chinese ? "设置" : "Setting";
+                case "hub.desc.extract":
+                    return lang == UiLanguage.Chinese
+                        ? "出图 / 其他厂商用。读取当前文件夹全部 DWG，与 FRM、target.xlsx 对照生成出图检讨 Excel。"
+                        : "출도·다른 벤더용. 현재 폴더 DWG 전체를 FRM·target.xlsx 와 대조해 출도 검수 Excel 을 만듭니다.";
+                case "hub.desc.check":
+                    return lang == UiLanguage.Chinese
+                        ? "AFC 设计厂商用。与 FRM 对比，把不一致的块生成 Feedback DWG 和厂商 Excel。"
+                        : "AFC 설계 벤더용. FRM 과 대조해 다른 블록을 Feedback DWG 와 벤더 Excel 로 돌려줍니다.";
+                case "hub.desc.makejson":
+                    return lang == UiLanguage.Chinese
+                        ? "Revit M-Link 用。导出喷嘴与新配管 JSON（Full / 仅变更），可先预览。"
+                        : "Revit M-Link 용. 노즐과 신규 배관을 JSON(Full / 변경점만)으로 내보내며 미리보기를 거칩니다.";
+                case "help.language":
+                    return lang == UiLanguage.Chinese ? "语言 / 언어" : "언어 / 语言";
+                case "set.language":
+                    return lang == UiLanguage.Chinese ? "语言" : "언어";
+                case "set.theme":
+                    return lang == UiLanguage.Chinese ? "主题" : "테마";
+                case "set.accent":
+                    return lang == UiLanguage.Chinese ? "强调色" : "강조색";
+                case "set.license":
+                    return lang == UiLanguage.Chinese ? "许可证" : "라이선스";
+                case "set.logs":
+                    return lang == UiLanguage.Chinese ? "打开日志文件夹" : "로그 폴더 열기";
+                case "set.recheck":
+                    return lang == UiLanguage.Chinese ? "重新校验许可证" : "라이선스 다시 확인";
+                case "set.saved":
+                    return lang == UiLanguage.Chinese ? "设置已保存: " : "설정 저장: ";
+                case "lic.unknown":
+                    return lang == UiLanguage.Chinese ? "尚未校验" : "확인 전";
+                case "lic.user":
+                    return lang == UiLanguage.Chinese ? "用户" : "사용자";
+                case "lic.group":
+                    return lang == UiLanguage.Chinese ? "组" : "그룹";
+                case "lic.expire":
+                    return lang == UiLanguage.Chinese ? "到期日" : "만료일";
+                case "lic.noexpire":
+                    return lang == UiLanguage.Chinese ? "无期限" : "기한 없음";
+                case "lic.file":
+                    return lang == UiLanguage.Chinese ? "文件" : "파일";
+                case "lic.ok":
+                    return lang == UiLanguage.Chinese ? "已授权" : "인증됨";
+                case "lic.fail":
+                    return lang == UiLanguage.Chinese ? "未授权" : "인증 실패";
                 default:
                     return key;
             }

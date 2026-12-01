@@ -84,6 +84,8 @@ namespace JExporter
             Controls.Add(layout);
             AcceptButton = ok;
             CancelButton = cancel;
+
+            UiTheme.ApplyToPlainForm(this);
         }
 
         private static Control MakeLabeledRow(string caption, params Control[] controls)

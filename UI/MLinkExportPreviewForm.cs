@@ -204,6 +204,8 @@ namespace JExporter
             LayoutFooterButtons(null, EventArgs.Empty);
             AcceptButton = btnExport;
             CancelButton = btnCancel;
+
+            UiTheme.ApplyToPlainForm(this);
         }
 
         private string BuildSummaryText()

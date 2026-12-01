@@ -108,6 +108,8 @@ namespace JExporter
                     AppendLog("창 닫기 → 취소 요청");
                 }
             };
+
+            UiTheme.ApplyToPlainForm(this);
         }
 
         public void Begin()
