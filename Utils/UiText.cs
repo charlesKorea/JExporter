@@ -1,3 +1,5 @@
+using JLic;
+
 namespace JExporter
 {
     public static class UiText
@@ -56,8 +58,34 @@ namespace JExporter
                     return lang == UiLanguage.Chinese
                         ? "提示: 当前打开的 DWG 会通过 Active Document 处理，避免文件共享锁定错误。"
                         : "안내: 현재 열린 DWG는 Active Document로 처리하여 파일 공유 잠금(eFileSharingViolation)을 피합니다.";
+                case "license.title":
+                    return lang == UiLanguage.Chinese ? "JExporter 许可证" : "JExporter 라이선스";
                 default:
                     return key;
+            }
+        }
+
+        /// <summary>JLic.Core 가 돌려준 오류 코드를 안내 문구로 바꾼다. 판단은 DLL이 한다.</summary>
+        public static string LicenseFailure(UiLanguage lang, LicenseErrorCode code)
+        {
+            bool zh = lang == UiLanguage.Chinese;
+            string contact = zh ? " 请联系 comi.jang@samsung.com" : " 문의: comi.jang@samsung.com";
+            switch (code)
+            {
+                case LicenseErrorCode.FileMissing:
+                    return (zh
+                        ? "未找到许可证文件。请把 Lic\\jlab.lic 放在 JExporter.dll 旁边。"
+                        : "라이선스 파일이 없습니다. JExporter.dll 옆에 Lic\\jlab.lic 를 두세요.") + contact;
+                case LicenseErrorCode.MachineNotLicensed:
+                    return (zh ? "此电脑未获得授权。" : "이 PC는 라이선스에 등록되어 있지 않습니다.") + contact;
+                case LicenseErrorCode.AppDenied:
+                    return (zh ? "没有使用本程序的权限。" : "이 프로그램을 사용할 권한이 없습니다.") + contact;
+                case LicenseErrorCode.Expired:
+                    return (zh ? "许可证已过期。" : "라이선스가 만료되었습니다.") + contact;
+                case LicenseErrorCode.KeysMissing:
+                    return (zh ? "无法读取许可证验证密钥。" : "라이선스 검증 키를 읽지 못했습니다.") + contact;
+                default:
+                    return (zh ? "许可证文件无效或已被修改。" : "라이선스 파일이 올바르지 않거나 변경되었습니다.") + contact;
             }
         }
     }

@@ -37,3 +37,4 @@ Write-Host "`nNETLOAD 안내:" -ForegroundColor Yellow
 Write-Host "  AutoCAD 2021 → bin\Acad2021\$Config\JExporter.dll"
 Write-Host "  AutoCAD 2024 → bin\Acad2024\$Config\JExporter.dll"
 Write-Host "  명령: LoadForm 또는 JExporterHub"
+Write-Host "  배포: JExporter.dll + Lic\jlab.lic (JLic 형식, 앱 코드 PT/AL)"

@@ -137,6 +137,11 @@
       <Private>False</Private>
       <SpecificVersion>False</SpecificVersion>
     </Reference>
+    <!-- PocTrace·DDWHelper 와 같은 JLic.Core 빌드. Costura 로 JExporter.dll 에 병합 -->
+    <Reference Include="JLic.Core">
+      <HintPath>lib\JLic.Core\JLic.Core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -184,6 +189,7 @@
     <Compile Include="Services\MLinkDwgScanner.cs" />
     <Compile Include="Services\MLinkExtractOrchestrator.cs" />
     <Compile Include="Services\FrmDatabaseService.cs" />
+    <Compile Include="Services\JExporterLicense.cs" />
     <Compile Include="Services\SqliteDataService.cs" />
     <Compile Include="Services\VendorFeedbackDwgService.cs" />
     <Compile Include="SQLite.cs" />

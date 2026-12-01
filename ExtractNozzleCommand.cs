@@ -5,6 +5,8 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using System.Windows.Forms;
 
+using JLic;
+
 using Application = Autodesk.AutoCAD.ApplicationServices.Application;
 using Exception = System.Exception;
 
@@ -35,6 +37,8 @@ namespace JExporter
             {
                 Logger.ConfigureIfNeeded();
                 Logger.StartupInfo("Command", "ExtractNozzleToExcel 명령 호출");
+                if (!EnsureLicensed())
+                    return;
 
                 Document currentDoc = Application.DocumentManager.MdiActiveDocument;
                 if (currentDoc == null)
@@ -72,6 +76,8 @@ namespace JExporter
             {
                 Logger.ConfigureIfNeeded();
                 Logger.StartupInfo("Command", "CheckAFCData 명령 호출");
+                if (!EnsureLicensed())
+                    return;
 
                 Document currentDoc = Application.DocumentManager.MdiActiveDocument;
                 if (currentDoc == null)
@@ -142,6 +148,8 @@ namespace JExporter
             {
                 Logger.ConfigureIfNeeded();
                 Logger.StartupInfo("Command", "MakeJsonForRevit 명령 호출");
+                if (!EnsureLicensed())
+                    return;
 
                 Document currentDoc = Application.DocumentManager.MdiActiveDocument;
                 if (currentDoc == null)
@@ -191,6 +199,9 @@ namespace JExporter
             try
             {
                 Logger.ConfigureIfNeeded();
+                if (!EnsureLicensed())
+                    return;
+
                 Document currentDoc = Application.DocumentManager.MdiActiveDocument;
                 if (currentDoc == null)
                 {
@@ -212,6 +223,20 @@ namespace JExporter
                 Logger.StartupError("Command", "ShowMainHubForm 실행 중 예외", ex);
                 throw;
             }
+        }
+
+        /// <summary>JLic.Core 검증에 실패하면 안내만 하고 명령을 실행하지 않는다.</summary>
+        internal static bool EnsureLicensed()
+        {
+            LicenseResult lic = JExporterLicense.EnsureVerified();
+            if (lic.Success)
+                return true;
+
+            UiLanguage lang = AppUiState.CurrentLanguage;
+            string message = UiText.LicenseFailure(lang, lic.ErrorCode);
+            Application.DocumentManager.MdiActiveDocument?.Editor?.WriteMessage($"\n[JExporter] {message}\n");
+            MessageBox.Show(message, UiText.T(lang, "license.title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
         }
     }
 }
