@@ -21,6 +21,8 @@ namespace JExporter
     public sealed class JExporterMainHubForm : MetroForm
     {
         private const int TabHeight = 38;
+        private const bool HubExtractEnabled = false;
+        private const bool HubMakeJsonEnabled = false;
 
         private readonly Action _runExtract;
         private readonly Action _runCheck;
@@ -166,6 +168,22 @@ namespace JExporter
             grid.Controls.Add(_descJson, 2, 2);
 
             _pageWork.Controls.Add(grid);
+            ApplyHubCommandAvailability();
+        }
+
+        private void ApplyHubCommandAvailability()
+        {
+            SetCommandTileEnabled(_tileExtract, HubExtractEnabled);
+            SetCommandTileEnabled(_tileCheck, true);
+            SetCommandTileEnabled(_tileJson, HubMakeJsonEnabled);
+        }
+
+        private static void SetCommandTileEnabled(MetroTile tile, bool enabled)
+        {
+            if (tile == null)
+                return;
+            tile.Enabled = enabled;
+            tile.UseSelectable = enabled;
         }
 
         private MetroTile NewTile(MetroColorStyle color, string iconFileName, Action action)
@@ -487,14 +505,17 @@ namespace JExporter
             _tabs.UseCustomBackColor = dark;
             _tabs.BackColor = canvas;
 
-            foreach (Control label in new Control[] { _lblLanguage, _lblTheme, _lblAccent, _lblLicense, _licenseInfo, _descExtract, _descCheck, _descJson })
+            foreach (Control label in new Control[] { _lblLanguage, _lblTheme, _lblAccent, _lblLicense, _licenseInfo, _descCheck })
                 label.ForeColor = fore;
+            _descExtract.ForeColor = HubExtractEnabled ? fore : muted;
+            _descJson.ForeColor = HubMakeJsonEnabled ? fore : muted;
             _workHint.ForeColor = muted;
             _settingSaved.ForeColor = muted;
             _status.ForeColor = muted;
 
             foreach (MetroTile tile in new[] { _tileExtract, _tileCheck, _tileJson })
                 tile.Style = (MetroColorStyle)tile.Tag;
+            ApplyHubCommandAvailability();
 
             _help.ApplyTheme(dark);
             _release.ApplyTheme(dark);

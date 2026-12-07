@@ -11,7 +11,9 @@ namespace JExporter
                 case "hub.title":
                     return lang == UiLanguage.Chinese ? "JExporter 自动化中心" : "JExporter 자동화 허브";
                 case "hub.subtitle":
-                    return lang == UiLanguage.Chinese ? "请选择要执行的工作流" : "실행할 워크플로우를 선택하세요";
+                    return lang == UiLanguage.Chinese
+                        ? "当前仅可使用 CheckAFCData（其余功能暂不在菜单中启用）"
+                        : "현재 CheckAFCData 만 사용할 수 있습니다 (나머지 기능은 메뉴에서 비활성)";
                 case "hub.cmd.extract":
                     return lang == UiLanguage.Chinese ? "导出喷嘴到 Excel" : "ExtractNozzleToExcel";
                 case "hub.cmd.check":

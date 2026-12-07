@@ -33,6 +33,13 @@ namespace JExporter
         {
             return new List<HelpTopic>
             {
+                Entry("1.1.1", "2026-12-07",
+@"작업 탭에서 CheckAFCData 만 사용할 수 있습니다
+- ExtractNozzleToExcel, MakeJsonForRevit 타일은 비활성화했습니다. (AutoCAD 명령은 그대로 등록되어 있습니다.)
+- 버전 1.1.1",
+@"工作标签页仅可使用 CheckAFCData
+- ExtractNozzleToExcel、MakeJsonForRevit 磁贴已禁用。（AutoCAD 命令仍注册。）
+- 版本 1.1.1"),
                 Entry("1.1.0", "2026-12-01",
 @"메뉴판을 탭 형태로 바꿨습니다
 - 작업: 세 기능(ExtractNozzleToExcel, CheckAFCData, MakeJsonForRevit)을 타일과 설명으로 실행합니다.
