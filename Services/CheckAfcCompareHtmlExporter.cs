@@ -324,11 +324,11 @@ namespace JExporter
   }
   function csvCell(v){
     const s=v==null?'':String(v);
-    if(s.indexOf(',')>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0) return '"'+s.replace(/"/g,'""')+'"';
+    if(s.indexOf(',')>=0||s.indexOf('""')>=0||s.indexOf('\n')>=0) return '""'+s.replace(/""/g,'""""')+'""';
     return s;
   }
   function escapeHtml(s){
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/""/g,'&quot;');
   }
 })();
 </script>";
