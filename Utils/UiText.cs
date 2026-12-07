@@ -60,6 +60,10 @@ namespace JExporter
                     return lang == UiLanguage.Chinese
                         ? "提示: 当前打开的 DWG 会通过 Active Document 处理，避免文件共享锁定错误。"
                         : "안내: 현재 열린 DWG는 Active Document로 처리하여 파일 공유 잠금(eFileSharingViolation)을 피합니다.";
+                case "check.exportHtml":
+                    return lang == UiLanguage.Chinese
+                        ? "生成 HTML 对照报告（按 CAD 文件：区域图、可搜索排序表、Excel 下载）"
+                        : "HTML 대조 리포트 생성 (CAD 파일별 위치 뷰·검색/정렬 표·Excel 다운로드)";
                 case "license.title":
                     return lang == UiLanguage.Chinese ? "JExporter 许可证" : "JExporter 라이선스";
                 case "tab.work":

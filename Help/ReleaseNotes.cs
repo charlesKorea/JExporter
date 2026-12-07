@@ -33,6 +33,15 @@ namespace JExporter
         {
             return new List<HelpTopic>
             {
+                Entry("1.1.2", "2026-12-07",
+@"CheckAFCData HTML 대조 리포트
+- 설정에 HTML 리포트 생성 체크박스 추가 (기본 켜짐).
+- DWG 폴더에 CheckAFCData_Report_*.html 저장 후 브라우저로 엽니다.
+- CAD 파일별 탭: 격자+점 위치 뷰(일치/불일치/오류/증설 색), 검색·헤더 정렬 표, Excel(CSV) 다운로드.",
+@"CheckAFCData HTML 对照报告
+- 设置中新增 HTML 报告复选框（默认开启）。
+- 在 DWG 文件夹生成 CheckAFCData_Report_*.html 并用浏览器打开。
+- 按 CAD 文件分 tab：区域+点位图、可搜索排序表、Excel(CSV) 下载。"),
                 Entry("1.1.1", "2026-12-07",
 @"작업 탭에서 CheckAFCData 만 사용할 수 있습니다
 - ExtractNozzleToExcel, MakeJsonForRevit 타일은 비활성화했습니다. (AutoCAD 명령은 그대로 등록되어 있습니다.)

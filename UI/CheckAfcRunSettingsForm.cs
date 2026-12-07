@@ -11,6 +11,7 @@ namespace JExporter
         private readonly ComboBox _lineCombo;
         private readonly RadioButton _scopeCurrent;
         private readonly RadioButton _scopeFolder;
+        private readonly CheckBox _exportHtml;
 
         public CheckAfcRunOptions Options { get; private set; }
 
@@ -21,7 +22,7 @@ namespace JExporter
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MinimizeBox = false;
             MaximizeBox = false;
-            ClientSize = new Size(760, 280);
+            ClientSize = new Size(760, 330);
             Font = new Font("Segoe UI", 9f);
 
             string folder = Path.GetDirectoryName(currentFilePath) ?? string.Empty;
@@ -31,9 +32,10 @@ namespace JExporter
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 5,
+                RowCount = 6,
                 Padding = new Padding(20)
             };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
@@ -66,7 +68,15 @@ namespace JExporter
                 AutoSize = true,
                 MaximumSize = new Size(700, 0)
             };
-            layout.Controls.Add(guide, 0, 2);
+            _exportHtml = new CheckBox
+            {
+                Text = UiText.T(lang, "check.exportHtml"),
+                AutoSize = true,
+                Checked = true
+            };
+            layout.Controls.Add(_exportHtml, 0, 2);
+
+            layout.Controls.Add(guide, 0, 3);
 
             var buttons = new FlowLayoutPanel
             {
@@ -79,7 +89,7 @@ namespace JExporter
             cancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             buttons.Controls.Add(ok);
             buttons.Controls.Add(cancel);
-            layout.Controls.Add(buttons, 0, 4);
+            layout.Controls.Add(buttons, 0, 5);
 
             Controls.Add(layout);
             AcceptButton = ok;
@@ -118,7 +128,8 @@ namespace JExporter
             Options = new CheckAfcRunOptions
             {
                 Project = project,
-                FolderScope = _scopeFolder.Checked
+                FolderScope = _scopeFolder.Checked,
+                ExportHtmlReport = _exportHtml.Checked
             };
             DialogResult = DialogResult.OK;
             Close();

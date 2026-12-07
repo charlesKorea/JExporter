@@ -52,6 +52,7 @@ namespace JExporter
 
             var targets = new List<TargetEQPInfo>();
             var vendorRows = new List<VendorFeedbackRow>();
+            var htmlSections = new List<CheckAfcHtmlFileSection>();
             int nProcessed = 0;
             int nOk = 0;
 
@@ -88,10 +89,18 @@ namespace JExporter
                         if (result.IsSkipped || result.File == null)
                         {
                             CadEditorHelper.WriteEdAndLog(ed, " — SKIP");
+                            htmlSections.Add(new CheckAfcHtmlFileSection
+                            {
+                                FileName = nameOnly,
+                                FilePath = filePath,
+                                Skipped = true,
+                                SkipMessage = "Floor Unknown 또는 추출 불가"
+                            });
                             continue;
                         }
 
                         nOk++;
+                        htmlSections.Add(CheckAfcCompareRowBuilder.FromFileResult(result.File));
                         var fb = _feedbackDwg.Create(result.File, document);
                         CadEditorHelper.WriteEdAndLog(ed, $"\n  {fb.Message}");
                         if (!string.IsNullOrEmpty(fb.OutputPath))
@@ -119,6 +128,17 @@ namespace JExporter
                 else
                 {
                     CadEditorHelper.WriteEdAndLog(ed, "\n[CheckAFCData] Feedback 대상(차이/오류) 없음 — Excel 미생성");
+                }
+
+                if (options.ExportHtmlReport && htmlSections.Count > 0)
+                {
+                    CheckAfcHtmlReport report = CheckAfcCompareRowBuilder.BuildReport(project, htmlSections);
+                    string htmlPath = CheckAfcCompareHtmlExporter.Export(report, folderPath);
+                    if (!string.IsNullOrEmpty(htmlPath))
+                    {
+                        CadEditorHelper.WriteEdAndLog(ed, $"\n[CheckAFCData] HTML 리포트 → {htmlPath}");
+                        CheckAfcCompareHtmlExporter.TryOpen(htmlPath);
+                    }
                 }
 
                 CadEditorHelper.WriteEdAndLog(
