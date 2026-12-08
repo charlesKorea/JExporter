@@ -2,13 +2,11 @@
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <!--
-    AutoCAD 2021 / 2024 (단일 DLL 호환 불가: managed API 24.0 vs 24.3)
-    - 반드시 Configuration 이름에 Acad2024 / Acad2021 이 들어가야 함
-      Debug_Acad2024 / Release_Acad2024 → bin\Acad2024\... + API Helper\AutoCAD\2024
-      Debug_Acad2021 / Release_Acad2021 / Debug / Release → bin\Acad2021\... + 2021
-    - Platform(Any CPU/x64)은 무시. OutputPath·API·기호는 아래 Choose 가 단일 소스.
-    - AutoCAD Reference HintPath 는 $(AcadApiDir) 변수를 쓰지 않고 Configuration 조건으로 직접 분기
-      (VS 디자인타임/빌드가 기본 2021 HintPath 에 고정되는 문제 방지)
+    AutoCAD 2021 / 2024 (managed API 24.0 vs 24.3 — DLL 분리)
+    VS 프로젝트 속성 창은 Choose/When 을 읽지 않고
+    Condition="'$(Configuration)|$(Platform)' == '...'" PropertyGroup 만 표시한다.
+    → 구성별 값을 반드시 이 형식의 PropertyGroup 에 둔다.
+    Platform 표기: VS 솔루션=Any CPU(공백), 프로젝트=AnyCPU — 둘 다 등록.
   -->
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug_Acad2021</Configuration>
@@ -29,84 +27,207 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>
-  <!--
-    VS가 프로젝트 구성으로 인식하려면 Configuration|Platform 조건 PropertyGroup 이 필요함.
-    (없으면 솔루션에서 Debug_Acad2024 를 골라도 실제 빌드가 Debug 로 떨어지는 경우가 있음)
-    값 설정은 아래 Choose 가 담당. 여기는 마커만.
-  -->
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|x64'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|AnyCPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|Any CPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|x64'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|AnyCPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|Any CPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|x64'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|AnyCPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|Any CPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|x64'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|AnyCPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|Any CPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Any CPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Any CPU'" />
-  <!--
-    Platform 완전 무시. Configuration 문자열만으로 분기.
-    VS가 프로젝트 속성에서 기호만 고쳐도 OutputPath/참조가 어긋나지 않게
-    OutputPath·DefineConstants·API 경로를 한 Choose 에서만 설정한다.
-  -->
-  <Choose>
-    <When Condition="'$(Configuration)' == 'Debug_Acad2024'">
-      <PropertyGroup>
-        <AcadYear>2024</AcadYear>
-        <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
-        <OutputPath>bin\Acad2024\Debug\</OutputPath>
-        <OutDir>bin\Acad2024\Debug\</OutDir>
-        <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
-        <DebugSymbols>true</DebugSymbols>
-        <DebugType>full</DebugType>
-        <Optimize>false</Optimize>
-      </PropertyGroup>
-    </When>
-    <When Condition="'$(Configuration)' == 'Release_Acad2024'">
-      <PropertyGroup>
-        <AcadYear>2024</AcadYear>
-        <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
-        <OutputPath>bin\Acad2024\Release\</OutputPath>
-        <OutDir>bin\Acad2024\Release\</OutDir>
-        <DefineConstants>TRACE;ACAD_2024</DefineConstants>
-        <DebugType>pdbonly</DebugType>
-        <Optimize>true</Optimize>
-      </PropertyGroup>
-    </When>
-    <When Condition="'$(Configuration)' == 'Release_Acad2021' Or '$(Configuration)' == 'Release'">
-      <PropertyGroup>
-        <AcadYear>2021</AcadYear>
-        <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
-        <OutputPath>bin\Acad2021\Release\</OutputPath>
-        <OutDir>bin\Acad2021\Release\</OutDir>
-        <DefineConstants>TRACE;ACAD_2021</DefineConstants>
-        <DebugType>pdbonly</DebugType>
-        <Optimize>true</Optimize>
-      </PropertyGroup>
-    </When>
-    <Otherwise>
-      <!-- Debug_Acad2021 / Debug / 기타 → 2021 Debug -->
-      <PropertyGroup>
-        <AcadYear>2021</AcadYear>
-        <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
-        <OutputPath>bin\Acad2021\Debug\</OutputPath>
-        <OutDir>bin\Acad2021\Debug\</OutDir>
-        <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
-        <DebugSymbols>true</DebugSymbols>
-        <DebugType>full</DebugType>
-        <Optimize>false</Optimize>
-      </PropertyGroup>
-    </Otherwise>
-  </Choose>
-  <!-- AutoCAD API: HintPath 하드코딩 분기 ($(AcadApiDir) 미사용 — VS 참조 고정 버그 방지) -->
+
+  <!-- ===== Debug_Acad2024 (x64 / AnyCPU / Any CPU) ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|x64'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <OutputPath>bin\Acad2024\Debug\</OutputPath>
+    <OutDir>bin\Acad2024\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|AnyCPU'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <OutputPath>bin\Acad2024\Debug\</OutputPath>
+    <OutDir>bin\Acad2024\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|Any CPU'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <OutputPath>bin\Acad2024\Debug\</OutputPath>
+    <OutDir>bin\Acad2024\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- ===== Release_Acad2024 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|x64'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <OutputPath>bin\Acad2024\Release\</OutputPath>
+    <OutDir>bin\Acad2024\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2024</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|AnyCPU'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <OutputPath>bin\Acad2024\Release\</OutputPath>
+    <OutDir>bin\Acad2024\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2024</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|Any CPU'">
+    <AcadYear>2024</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+    <OutputPath>bin\Acad2024\Release\</OutputPath>
+    <OutDir>bin\Acad2024\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2024</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- ===== Debug_Acad2021 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|x64'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <OutDir>bin\Acad2021\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|AnyCPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <OutDir>bin\Acad2021\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|Any CPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <OutDir>bin\Acad2021\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- ===== Release_Acad2021 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|x64'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <OutDir>bin\Acad2021\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|AnyCPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <OutDir>bin\Acad2021\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|Any CPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <OutDir>bin\Acad2021\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- ===== 구형 Debug / Release → 2021 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <OutDir>bin\Acad2021\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <OutDir>bin\Acad2021\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Any CPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Debug\</OutputPath>
+    <OutDir>bin\Acad2021\Debug\</OutDir>
+    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <OutDir>bin\Acad2021\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <OutDir>bin\Acad2021\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Any CPU'">
+    <AcadYear>2021</AcadYear>
+    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+    <OutputPath>bin\Acad2021\Release\</OutputPath>
+    <OutDir>bin\Acad2021\Release\</OutDir>
+    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- AutoCAD API: Configuration 이름 기준 하드코딩 HintPath -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug_Acad2024' Or '$(Configuration)' == 'Release_Acad2024'">
     <Reference Include="accoremgd">
       <HintPath>..\..\..\API Helper\AutoCAD\2024\AcCoreMgd.dll</HintPath>
