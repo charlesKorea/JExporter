@@ -2,13 +2,13 @@
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <!--
-    AutoCAD 2021 / 2024:
-    - 단일 DLL 호환 불가 (managed API 어셈블리 버전 24.0 vs 24.3)
-    - Debug_Acad2021 / Release_Acad2021 → bin\Acad2021\...
-    - Debug_Acad2024 / Release_Acad2024 → bin\Acad2024\...
-    - 기존 Debug|Release = Acad2021
-    - OutputPath/API는 Configuration 이름만으로 결정 (Platform Any CPU vs AnyCPU 불일치 무시)
-    - API: ..\..\..\API Helper\AutoCAD\{year}\ (NuGet AutoCAD.NET 24.0.0 / 24.3.0)
+    AutoCAD 2021 / 2024 (단일 DLL 호환 불가: managed API 24.0 vs 24.3)
+    - 반드시 Configuration 이름에 Acad2024 / Acad2021 이 들어가야 함
+      Debug_Acad2024 / Release_Acad2024 → bin\Acad2024\... + API Helper\AutoCAD\2024
+      Debug_Acad2021 / Release_Acad2021 / Debug / Release → bin\Acad2021\... + 2021
+    - Platform(Any CPU/x64)은 무시. OutputPath·API·기호는 아래 Choose 가 단일 소스.
+    - AutoCAD Reference HintPath 는 $(AcadApiDir) 변수를 쓰지 않고 Configuration 조건으로 직접 분기
+      (VS 디자인타임/빌드가 기본 2021 HintPath 에 고정되는 문제 방지)
   -->
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug_Acad2021</Configuration>
@@ -26,68 +26,122 @@
     <PlatformTarget>x64</PlatformTarget>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <!-- 기본값: Configuration이 매칭되지 않을 때만 사용 (명시적으로 2021로 떨어지지 않게 빌드 로그로 확인) -->
-    <AcadYear>2021</AcadYear>
-    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
-    <OutputPath>bin\Acad2021\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>
-  <!-- ===== Debug_Acad2021 (Platform 무관) ===== -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Debug_Acad2021' Or '$(Configuration)' == 'Debug'">
-    <AcadYear>2021</AcadYear>
-    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Acad2021\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
-  </PropertyGroup>
-  <!-- ===== Release_Acad2021 / Release (Platform 무관) ===== -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Release_Acad2021' Or '$(Configuration)' == 'Release'">
-    <AcadYear>2021</AcadYear>
-    <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Acad2021\Release\</OutputPath>
-    <DefineConstants>TRACE;ACAD_2021</DefineConstants>
-  </PropertyGroup>
-  <!-- ===== Debug_Acad2024 (Platform 무관) ===== -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Debug_Acad2024'">
-    <AcadYear>2024</AcadYear>
-    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Acad2024\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
-  </PropertyGroup>
-  <!-- ===== Release_Acad2024 (Platform 무관) ===== -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Release_Acad2024'">
-    <AcadYear>2024</AcadYear>
-    <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Acad2024\Release\</OutputPath>
-    <DefineConstants>TRACE;ACAD_2024</DefineConstants>
-  </PropertyGroup>
-  <!-- AutoCAD managed API — Copy Local=False -->
-  <!-- 2021 폴더는 소문자 파일명(accoremgd.dll)일 수 있음 → Windows는 대소문자 무시 -->
-  <ItemGroup>
+  <!--
+    VS가 프로젝트 구성으로 인식하려면 Configuration|Platform 조건 PropertyGroup 이 필요함.
+    (없으면 솔루션에서 Debug_Acad2024 를 골라도 실제 빌드가 Debug 로 떨어지는 경우가 있음)
+    값 설정은 아래 Choose 가 담당. 여기는 마커만.
+  -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|AnyCPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2024|Any CPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|AnyCPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2024|Any CPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|AnyCPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_Acad2021|Any CPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|AnyCPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_Acad2021|Any CPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|Any CPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|Any CPU'" />
+  <!--
+    Platform 완전 무시. Configuration 문자열만으로 분기.
+    VS가 프로젝트 속성에서 기호만 고쳐도 OutputPath/참조가 어긋나지 않게
+    OutputPath·DefineConstants·API 경로를 한 Choose 에서만 설정한다.
+  -->
+  <Choose>
+    <When Condition="'$(Configuration)' == 'Debug_Acad2024'">
+      <PropertyGroup>
+        <AcadYear>2024</AcadYear>
+        <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+        <OutputPath>bin\Acad2024\Debug\</OutputPath>
+        <OutDir>bin\Acad2024\Debug\</OutDir>
+        <DefineConstants>DEBUG;TRACE;ACAD_2024</DefineConstants>
+        <DebugSymbols>true</DebugSymbols>
+        <DebugType>full</DebugType>
+        <Optimize>false</Optimize>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'Release_Acad2024'">
+      <PropertyGroup>
+        <AcadYear>2024</AcadYear>
+        <AcadApiDir>..\..\..\API Helper\AutoCAD\2024</AcadApiDir>
+        <OutputPath>bin\Acad2024\Release\</OutputPath>
+        <OutDir>bin\Acad2024\Release\</OutDir>
+        <DefineConstants>TRACE;ACAD_2024</DefineConstants>
+        <DebugType>pdbonly</DebugType>
+        <Optimize>true</Optimize>
+      </PropertyGroup>
+    </When>
+    <When Condition="'$(Configuration)' == 'Release_Acad2021' Or '$(Configuration)' == 'Release'">
+      <PropertyGroup>
+        <AcadYear>2021</AcadYear>
+        <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+        <OutputPath>bin\Acad2021\Release\</OutputPath>
+        <OutDir>bin\Acad2021\Release\</OutDir>
+        <DefineConstants>TRACE;ACAD_2021</DefineConstants>
+        <DebugType>pdbonly</DebugType>
+        <Optimize>true</Optimize>
+      </PropertyGroup>
+    </When>
+    <Otherwise>
+      <!-- Debug_Acad2021 / Debug / 기타 → 2021 Debug -->
+      <PropertyGroup>
+        <AcadYear>2021</AcadYear>
+        <AcadApiDir>..\..\..\API Helper\AutoCAD\2021</AcadApiDir>
+        <OutputPath>bin\Acad2021\Debug\</OutputPath>
+        <OutDir>bin\Acad2021\Debug\</OutDir>
+        <DefineConstants>DEBUG;TRACE;ACAD_2021</DefineConstants>
+        <DebugSymbols>true</DebugSymbols>
+        <DebugType>full</DebugType>
+        <Optimize>false</Optimize>
+      </PropertyGroup>
+    </Otherwise>
+  </Choose>
+  <!-- AutoCAD API: HintPath 하드코딩 분기 ($(AcadApiDir) 미사용 — VS 참조 고정 버그 방지) -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug_Acad2024' Or '$(Configuration)' == 'Release_Acad2024'">
     <Reference Include="accoremgd">
-      <HintPath>$(AcadApiDir)\AcCoreMgd.dll</HintPath>
+      <HintPath>..\..\..\API Helper\AutoCAD\2024\AcCoreMgd.dll</HintPath>
       <Private>False</Private>
       <SpecificVersion>False</SpecificVersion>
     </Reference>
     <Reference Include="acdbmgd">
-      <HintPath>$(AcadApiDir)\AcDbMgd.dll</HintPath>
+      <HintPath>..\..\..\API Helper\AutoCAD\2024\AcDbMgd.dll</HintPath>
       <Private>False</Private>
       <SpecificVersion>False</SpecificVersion>
     </Reference>
     <Reference Include="acmgd">
-      <HintPath>$(AcadApiDir)\AcMgd.dll</HintPath>
+      <HintPath>..\..\..\API Helper\AutoCAD\2024\AcMgd.dll</HintPath>
       <Private>False</Private>
       <SpecificVersion>False</SpecificVersion>
     </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Debug_Acad2024' And '$(Configuration)' != 'Release_Acad2024'">
+    <Reference Include="accoremgd">
+      <HintPath>..\..\..\API Helper\AutoCAD\2021\AcCoreMgd.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>..\..\..\API Helper\AutoCAD\2021\AcDbMgd.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>..\..\..\API Helper\AutoCAD\2021\AcMgd.dll</HintPath>
+      <Private>False</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
     <!-- PocTrace·DDWHelper 와 같은 JLic.Core 빌드. Costura 로 JExporter.dll 에 병합 -->
     <Reference Include="JLic.Core">
       <HintPath>lib\JLic.Core\JLic.Core.dll</HintPath>
@@ -222,10 +276,11 @@
     </PackageReference>
   </ItemGroup>
   <Target Name="PrintAcadTarget" BeforeTargets="BeforeBuild">
-    <Message Importance="high" Text="JExporter → AutoCAD $(AcadYear) | Config=$(Configuration) | Platform=$(Platform) | API: $(AcadApiDir) | Out: $(OutputPath)" />
-    <Error Condition="'$(Configuration)' == 'Debug_Acad2024' And '$(AcadYear)' != '2024'" Text="내부 오류: Debug_Acad2024 인데 AcadYear=$(AcadYear). csproj Configuration 조건을 확인하세요." />
-    <Error Condition="'$(Configuration)' == 'Release_Acad2024' And '$(AcadYear)' != '2024'" Text="내부 오류: Release_Acad2024 인데 AcadYear=$(AcadYear). csproj Configuration 조건을 확인하세요." />
-    <Error Condition="!Exists('$(AcadApiDir)\AcCoreMgd.dll') And !Exists('$(AcadApiDir)\accoremgd.dll')" Text="AutoCAD $(AcadYear) API DLL 없음: $(AcadApiDir). NuGet AutoCAD.NET 패키지를 API Helper에 풀어 두세요." />
+    <Message Importance="high" Text="JExporter → AutoCAD $(AcadYear) | Config=$(Configuration) | Platform=$(Platform) | API: $(AcadApiDir) | Out: $(OutputPath) | OutDir: $(OutDir) | Constants: $(DefineConstants)" />
+    <Error Condition="('$(Configuration)' == 'Debug_Acad2024' Or '$(Configuration)' == 'Release_Acad2024') And '$(AcadYear)' != '2024'" Text="내부 오류: Config=$(Configuration) 인데 AcadYear=$(AcadYear)." />
+    <Error Condition="('$(Configuration)' == 'Debug_Acad2024' Or '$(Configuration)' == 'Release_Acad2024') And !$(OutputPath.Contains('Acad2024'))" Text="내부 오류: Config=$(Configuration) 인데 OutputPath=$(OutputPath). bin\Acad2024\ 이어야 합니다." />
+    <Error Condition="$(DefineConstants.Contains('ACAD_2024')) And !$(OutputPath.Contains('Acad2024'))" Text="불일치: 기호는 ACAD_2024 인데 출력은 $(OutputPath). 툴바 Configuration 을 Debug_Acad2024 또는 Release_Acad2024 로 고르세요 (Debug/Release 아님)." />
+    <Error Condition="!Exists('$(AcadApiDir)\AcCoreMgd.dll') And !Exists('$(AcadApiDir)\accoremgd.dll')" Text="AutoCAD $(AcadYear) API DLL 없음: $(AcadApiDir). D:\API Helper\AutoCAD\$(AcadYear) 에 AcCoreMgd/AcDbMgd/AcMgd 를 두세요." />
   </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
